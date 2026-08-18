@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time Log</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Time Log">
+<meta name="theme-color" content="#12283F">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Time Log","short_name":"Time Log","start_url":".","display":"standalone","background_color":"%2312283F","theme_color":"%2312283F","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}'>
+<style>
+:root{--cover:#12283F;--brass:#C08F2E;--paper:#EEF0E7;--rule:#C3CBD0;--margin:#A83A32;--ink:#17324D;--soft:#5B6B7A;--stamp:#DCE1DA;
+--plate:'Iowan Old Style','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;
+--mono:ui-monospace,'SF Mono',Menlo,Consolas,'Courier New',monospace;
+--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cover);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{padding:calc(12px + env(safe-area-inset-top)) 10px calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto}
+button{font-family:var(--sans);-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.plate{color:var(--brass);text-align:center;margin-bottom:12px}
+.plate .title{font-family:var(--plate);font-size:26px;letter-spacing:.18em;font-variant:small-caps}
+.plate .sub{font-size:12px;color:#B9C4CF}
+.plate .note{font-size:11px;color:#8DA0B3;margin-top:4px}
+.mono{font-family:var(--mono)}
+.page{background:var(--paper);border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.25),inset 0 0 0 1px rgba(23,50,77,.08);border-left:2px solid var(--margin);padding:12px 12px 12px 14px;margin-bottom:12px}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.activity{width:100%;font:16px var(--sans);padding:10px 8px;border:none;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:0}
+.activity:focus{outline:none;border-bottom-color:var(--brass)}
+.codes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 10px}
+.code{border:1.5px solid var(--rule);background:transparent;border-radius:4px;padding:7px 2px 6px;cursor:pointer;color:var(--ink);min-height:48px}
+.code .cl{font-family:var(--mono);font-weight:700;font-size:20px;line-height:1}
+.code .cn{font-size:10px;color:var(--soft);margin-top:3px}
+.code.on{background:var(--ink);border-color:var(--brass)}
+.code.on .cl{color:var(--brass)}.code.on .cn{color:var(--paper)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font-size:12px;padding:6px 10px;border-radius:14px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer;min-height:32px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:flex}
+.seg button{font-size:13px;padding:8px 12px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer;min-height:38px}
+.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-left:none}
+.seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+input[type=time],input[type=date]{font:14px var(--mono);padding:6px;border:1px solid var(--rule);border-radius:4px;background:transparent;color:var(--ink);min-height:38px}
+.noteinput{width:100%;font:14px var(--sans);padding:8px;border:1px solid var(--rule);border-radius:4px;background:transparent;color:var(--ink);margin-bottom:10px}
+.brass{width:100%;padding:14px;background:var(--brass);color:var(--cover);border:none;border-radius:4px;cursor:pointer;font-weight:700;font-size:16px;letter-spacing:.02em;min-height:50px}
+.brass:active{filter:brightness(.92)}
+.flash{min-height:18px;font-size:12px;color:var(--soft);margin-top:6px}
+.ghost{font-size:12px;padding:7px 10px;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer;min-height:34px}
+.daynav{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px}
+.daynav .ghost{padding:4px 12px;font-size:16px}
+.dayname{font-family:var(--plate);font-variant:small-caps;font-size:18px;letter-spacing:.06em;text-align:center;flex:1}
+.lhead,.lrow{display:grid;grid-template-columns:44px 28px 1fr 46px 22px;gap:6px}
+.lhead{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--ink);padding-bottom:3px}
+.lrow{align-items:start;padding:7px 0;border-bottom:1px solid var(--rule)}
+.lrow .t{font-size:13px;padding-top:2px}
+.lrow .act{font-size:14px;line-height:1.3;word-break:break-word}
+.lrow .meta{font-size:11px;color:var(--soft);margin-top:2px}
+.lrow .r{font-size:13px;text-align:right;padding-top:2px}
+.r{text-align:right}
+.lrow .run{color:var(--margin)}
+.del{border:none;background:transparent;color:var(--soft);cursor:pointer;font-size:18px;line-height:1;padding:0 0 0 2px}
+.stamp{display:inline-block;font-family:var(--mono);font-weight:700;font-size:13px;line-height:1;padding:3px 0;width:24px;text-align:center;border:1.5px solid var(--ink);border-radius:3px;color:var(--ink);background:var(--stamp)}
+.empty{padding:14px 0;font-size:13px;color:var(--soft)}
+.dayfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap}
+.dayfoot .mono{font-size:12px;color:var(--soft)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 10px}
+.metric{border-bottom:1px solid var(--rule);padding-bottom:4px}
+.mk{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.mv{font-size:15px}
+.brow{display:grid;grid-template-columns:28px 72px 1fr 78px;gap:6px;align-items:center;padding:3px 0}
+.bn{font-size:12px}
+.bar{height:8px;background:var(--stamp);border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--ink)}
+.fill.soft{background:var(--soft)}.fill.red{background:var(--margin)}
+.bv{font-size:12px;text-align:right}
+.exhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap}
+.note2{font-size:12px;color:var(--soft);margin-bottom:6px}
+textarea{width:100%;font:11px var(--mono);padding:8px;border:1px solid var(--rule);border-radius:4px;background:transparent;color:var(--ink)}
+.danger{margin-top:10px;text-align:right}
+.foot{text-align:center;font-size:11px;color:#8DA0B3}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="plate">
+    <div class="title">time log</div>
+    <div class="sub mono" id="clockline"></div>
+    <div class="note" id="storagenote"></div>
+  </header>
+
+  <section class="page" aria-label="Log a switch">
+    <div class="label">Switching to</div>
+    <input id="activity" class="activity" placeholder="What are you doing now?" autocomplete="off" autocapitalize="sentences">
+    <div class="codes" id="codes"></div>
+    <div class="label">Who is using this time</div>
+    <div class="chips" id="consumers"></div>
+    <div class="row">
+      <div><div class="label">Planned</div><div class="seg"><button type="button" id="plY" class="on">Yes</button><button type="button" id="plN">No</button></div></div>
+      <div><div class="label">Time</div><input type="time" id="time"></div>
+      <div><div class="label">Date</div><input type="date" id="date"></div>
+    </div>
+    <input id="note" class="noteinput" placeholder="Note (optional)" autocomplete="off">
+    <button type="button" id="log" class="brass">Log switch at <span id="logtime"></span></button>
+    <div class="flash mono" id="flash" aria-live="polite"></div>
+  </section>
+
+  <section class="page" aria-label="Ledger">
+    <div class="daynav">
+      <button type="button" class="ghost" id="prev" aria-label="Previous day">‹</button>
+      <div class="dayname" id="dayname"></div>
+      <button type="button" class="ghost" id="next" aria-label="Next day">›</button>
+    </div>
+    <div class="lhead"><div>Time</div><div>Code</div><div>Remarks</div><div class="r">h:mm</div><div></div></div>
+    <div id="rows"></div>
+    <div class="dayfoot">
+      <div class="mono" id="daytotals"></div>
+      <div><button type="button" class="ghost" id="today">Today</button> <button type="button" class="ghost" id="close">Close the day</button></div>
+    </div>
+  </section>
+
+  <section class="page" aria-label="Week">
+    <div class="dayname" id="weekname" style="text-align:left"></div>
+    <div class="metrics" id="metrics"></div>
+    <div class="label">Hours by code</div>
+    <div id="bycode"></div>
+  </section>
+
+  <section class="page" aria-label="Export">
+    <div class="exhead">
+      <div class="label" style="margin:0">Export for the Friday workbook</div>
+      <div><button type="button" class="ghost" id="share">Share CSV</button> <button type="button" class="ghost" id="copy">Copy CSV</button></div>
+    </div>
+    <div class="note2" id="count"></div>
+    <textarea id="csv" readonly rows="5" onfocus="this.select()"></textarea>
+    <div class="danger"><button type="button" class="ghost" id="wipe">Erase all entries</button></div>
+  </section>
+
+  <div class="foot mono">record · prune · consolidate</div>
+</div>
+<script>
+(function () {
+  var CODES = [["B","Building"],["P","People"],["C","Control"],["U","Upward"],["E","External"],["M","Mail"],["L","Learning"],["X","Interrupt"],["T","Transit"],["N","Personal"]];
+  var CODE_NAME = {}; CODES.forEach(function (c) { CODE_NAME[c[0]] = c[1]; });
+  var CONSUMERS = ["Self","Sonny","Seun","Owner","Emorwodia","Joy","Joseph","Chioma","Olumide","Vendor","Client","Family","Other"];
+  var KEY = "timelog:entries", DAY_END = "22:30";
+  var DAYN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  function p2(n) { return String(n).padStart(2, "0"); }
+  function localDate(d) { d = d || new Date(); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
+  function localTime(d) { d = d || new Date(); return p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+  function toDate(ds, ts) { var a = ds.split("-").map(Number), b = ts.split(":").map(Number); return new Date(a[0], a[1] - 1, a[2], b[0], b[1], 0, 0); }
+  function addDays(ds, n) { var d = toDate(ds, "00:00"); d.setDate(d.getDate() + n); return localDate(d); }
+  function mondayOf(ds) { var d = toDate(ds, "00:00"); var day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return localDate(d); }
+  function nice(ds) { var d = toDate(ds, "00:00"); return DAYN[(d.getDay() + 6) % 7] + " " + d.getDate() + " " + MON[d.getMonth()]; }
+  function hm(m) { return Math.floor(m / 60) + ":" + p2(Math.round(m % 60)); }
+  function hrs(m) { return (m / 60).toFixed(1); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+
+  // ---------- storage ----------
+  var entries = [], storageOK = true;
+  try { var raw = localStorage.getItem(KEY); entries = raw ? JSON.parse(raw) : []; if (!Array.isArray(entries)) entries = []; } catch (e) { storageOK = false; entries = []; }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(entries)); storageOK = true; }
+    catch (e) { storageOK = false; }
+    renderStorageNote();
+  }
+  function renderStorageNote() {
+    $("storagenote").textContent = storageOK
+      ? "Entries stay on this phone. Export the CSV on Friday."
+      : "Storage is blocked here: entries live only while this page is open. Export before you close.";
+  }
+
+  // ---------- state ----------
+  var viewDate = localDate(), code = "", consumer = "Self", planned = "Y", timeTouched = false;
+
+  // Duration of each entry: to the next entry's start that day, or its close time,
+  // or now (today, still running), or 22:30 for a past day left open.
+  function withDurations(dateStr, now) {
+    var day = entries.filter(function (e) { return e.date === dateStr; }).sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
+    var today = localDate(now);
+    return day.map(function (e, i) {
+      var start = toDate(e.date, e.time), end, running = false, capped = false, endStr;
+      if (e.end) { end = toDate(e.date, e.end); endStr = e.end; }
+      else if (day[i + 1]) { end = toDate(e.date, day[i + 1].time); endStr = day[i + 1].time; }
+      else if (dateStr === today) { end = now; running = true; endStr = ""; }
+      else { end = toDate(e.date, DAY_END); capped = true; endStr = DAY_END; }
+      var mins = Math.max(0, (end - start) / 60000);
+      return { id: e.id, date: e.date, time: e.time, activity: e.activity, code: e.code, consumer: e.consumer, planned: e.planned, note: e.note, end: e.end, mins: mins, running: running, capped: capped, endStr: endStr };
+    });
+  }
+
+  // ---------- render: switch panel ----------
+  function renderCodes() {
+    $("codes").innerHTML = CODES.map(function (c) {
+      var on = code === c[0];
+      return '<button type="button" class="code' + (on ? " on" : "") + '" data-code="' + c[0] + '" aria-pressed="' + on + '"><div class="cl">' + c[0] + '</div><div class="cn">' + c[1] + '</div></button>';
+    }).join("");
+  }
+  function renderConsumers() {
+    $("consumers").innerHTML = CONSUMERS.map(function (k) {
+      return '<button type="button" class="chip' + (consumer === k ? " on" : "") + '" data-consumer="' + k + '">' + k + '</button>';
+    }).join("");
+  }
+  function renderPlanned() {
+    $("plY").className = planned === "Y" ? "on" : "";
+    $("plN").className = planned === "N" ? "on" : "";
+  }
+  function flash(msg) { $("flash").textContent = msg; if (msg) setTimeout(function () { if ($("flash").textContent === msg) $("flash").textContent = ""; }, 3000); }
+
+  // ---------- render: ledger ----------
+  function renderLedger(now) {
+    var rows = withDurations(viewDate, now);
+    var isToday = viewDate === localDate(now);
+    $("dayname").textContent = nice(viewDate) + (isToday ? " · today" : "");
+    if (!rows.length) {
+      $("rows").innerHTML = '<div class="empty">Nothing logged for this day yet. The first switch opens the page.</div>';
+    } else {
+      $("rows").innerHTML = rows.map(function (r) {
+        var meta = esc(r.consumer) + (r.planned === "N" ? " · unplanned" : "") + (r.note ? " · " + esc(r.note) : "") + (r.capped ? " · left open, counted to 22:30" : "");
+        return '<div class="lrow">' +
+          '<div class="mono t">' + esc(r.time) + '</div>' +
+          '<div><span class="stamp">' + esc(r.code) + '</span></div>' +
+          '<div class="act">' + esc(r.activity) + '<div class="meta">' + meta + '</div></div>' +
+          '<div class="mono r' + (r.running ? " run" : "") + '">' + hm(r.mins) + (r.running ? "…" : "") + '</div>' +
+          '<button type="button" class="del" data-del="' + esc(r.id) + '" aria-label="Delete entry">×</button>' +
+          '</div>';
+      }).join("");
+    }
+    var total = rows.reduce(function (s, r) { return s + r.mins; }, 0);
+    var unpl = rows.filter(function (r) { return r.planned === "N"; }).reduce(function (s, r) { return s + r.mins; }, 0);
+    var sw = Math.max(0, rows.length - 1);
+    $("daytotals").textContent = hrs(total) + " h · " + sw + (sw === 1 ? " switch" : " switches") + " · unplanned " + (total ? Math.round(unpl / total * 100) : 0) + "%";
+    var lastOpen = rows.length && !rows[rows.length - 1].end;
+    $("close").style.display = lastOpen ? "" : "none";
+    $("close").textContent = "Close the day at " + (isToday ? localTime(now) : DAY_END);
+  }
+
+  // ---------- render: week ----------
+  function renderWeek(now) {
+    var ws = mondayOf(viewDate);
+    var byCode = {}, byCons = {}, total = 0, unpl = 0, early = 0, switches = 0, days = 0;
+    CODES.forEach(function (c) { byCode[c[0]] = 0; }); CONSUMERS.forEach(function (c) { byCons[c] = 0; });
+    for (var i = 0; i < 7; i++) {
+      var rows = withDurations(addDays(ws, i), now);
+      if (rows.length) { days++; switches += Math.max(0, rows.length - 1); }
+      rows.forEach(function (r) {
+        total += r.mins; byCode[r.code] = (byCode[r.code] || 0) + r.mins; byCons[r.consumer] = (byCons[r.consumer] || 0) + r.mins;
+        if (r.planned === "N") unpl += r.mins;
+        if (r.code === "B" && r.time < "10:00") early += r.mins;
+      });
+    }
+    var top = null; Object.keys(byCons).forEach(function (k) { if (byCons[k] > 0 && (!top || byCons[k] > top[1])) top = [k, byCons[k]]; });
+    $("weekname").textContent = "week of " + nice(ws);
+    var metrics = [
+      ["Logged", hrs(total) + " h"],
+      ["Switches per day", days ? (switches / days).toFixed(1) : "0"],
+      ["Unplanned share", (total ? Math.round(unpl / total * 100) : 0) + "%"],
+      ["Building before 10:00", hrs(early) + " h"],
+      ["Largest consumer", top ? top[0] + " · " + hrs(top[1]) + " h" : "none yet"],
+      ["Days with entries", String(days)]
+    ];
+    $("metrics").innerHTML = metrics.map(function (m) { return '<div class="metric"><div class="mk">' + m[0] + '</div><div class="mv mono">' + esc(m[1]) + '</div></div>'; }).join("");
+    $("bycode").innerHTML = CODES.map(function (c) {
+      var m = byCode[c[0]] || 0, share = total ? m / total : 0;
+      var cls = c[0] === "M" ? " soft" : c[0] === "X" ? " red" : "";
+      return '<div class="brow"><span class="stamp">' + c[0] + '</span><div class="bn">' + c[1] + '</div><div class="bar"><div class="fill' + cls + '" style="width:' + Math.round(share * 100) + '%"></div></div><div class="mono bv">' + hrs(m) + ' h · ' + Math.round(share * 100) + '%</div></div>';
+    }).join("");
+  }
+
+  // ---------- render: export ----------
+  function buildCsv(now) {
+    var head = "date,start,end,minutes,code,consumer,planned,activity,note";
+    function q(s) { return '"' + String(s || "").replace(/"/g, '""') + '"'; }
+    var dates = []; entries.forEach(function (e) { if (dates.indexOf(e.date) < 0) dates.push(e.date); }); dates.sort();
+    var lines = [head];
+    dates.forEach(function (d) { withDurations(d, now).forEach(function (r) { lines.push([r.date, r.time, r.endStr, Math.round(r.mins), r.code, r.consumer, r.planned, q(r.activity), q(r.note)].join(",")); }); });
+    return lines.join("\n");
+  }
+  function renderExport(now) {
+    $("csv").value = buildCsv(now);
+    $("count").textContent = "Paste this to Claude on Friday and the Variance sheet gets filled from it. " + entries.length + (entries.length === 1 ? " entry" : " entries") + " in total.";
+  }
+
+  function renderAll() {
+    var now = new Date();
+    renderCodes(); renderConsumers(); renderPlanned();
+    renderLedger(now); renderWeek(now); renderExport(now); renderStorageNote();
+    $("clockline").textContent = "week of " + nice(mondayOf(localDate(now))) + " · " + nice(localDate(now)) + " " + localTime(now);
+  }
+
+  // ---------- events ----------
+  $("codes").addEventListener("click", function (ev) { var b = ev.target.closest("[data-code]"); if (!b) return; code = b.getAttribute("data-code"); renderCodes(); });
+  $("consumers").addEventListener("click", function (ev) { var b = ev.target.closest("[data-consumer]"); if (!b) return; consumer = b.getAttribute("data-consumer"); renderConsumers(); });
+  $("plY").addEventListener("click", function () { planned = "Y"; renderPlanned(); });
+  $("plN").addEventListener("click", function () { planned = "N"; renderPlanned(); });
+  $("time").addEventListener("change", function () { timeTouched = true; $("logtime").textContent = $("time").value; });
+  $("time").addEventListener("input", function () { timeTouched = true; $("logtime").textContent = $("time").value; });
+  $("date").addEventListener("change", function () { if ($("date").value) { viewDate = $("date").value; timeTouched = true; renderAll(); } });
+
+  $("log").addEventListener("click", function () {
+    if (!code) { flash("Pick a code first."); return; }
+    var t = $("time").value || localTime(); var d = $("date").value || localDate();
+    var text = ($("activity").value || "").trim() || CODE_NAME[code];
+    var id = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 7);
+    entries.push({ id: id, date: d, time: t, activity: text, code: code, consumer: consumer, planned: planned, note: ($("note").value || "").trim() });
+    save();
+    $("activity").value = ""; $("note").value = ""; code = ""; planned = "Y"; timeTouched = false; viewDate = d;
+    renderAll(); flash("Logged " + text + " at " + t);
+  });
+
+  $("close").addEventListener("click", function () {
+    var now = new Date();
+    var rows = withDurations(viewDate, now); if (!rows.length) return;
+    var last = rows[rows.length - 1]; if (last.end) return;
+    var endT = viewDate === localDate(now) ? localTime(now) : DAY_END;
+    entries = entries.map(function (e) { return e.id === last.id ? Object.assign({}, e, { end: endT }) : e; });
+    save(); renderAll();
+  });
+
+  $("rows").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-del]"); if (!b) return;
+    if (!confirm("Delete this entry?")) return;
+    var id = b.getAttribute("data-del");
+    entries = entries.filter(function (e) { return e.id !== id; });
+    save(); renderAll();
+  });
+
+  $("prev").addEventListener("click", function () { viewDate = addDays(viewDate, -1); $("date").value = viewDate; timeTouched = true; renderAll(); });
+  $("next").addEventListener("click", function () { viewDate = addDays(viewDate, 1); $("date").value = viewDate; timeTouched = true; renderAll(); });
+  $("today").addEventListener("click", function () { viewDate = localDate(); $("date").value = viewDate; timeTouched = false; $("time").value = localTime(); $("logtime").textContent = $("time").value; renderAll(); });
+
+  $("copy").addEventListener("click", function () {
+    var text = $("csv").value;
+    function fallback() { var ta = $("csv"); ta.focus(); ta.select(); try { document.execCommand("copy"); flash("Copied."); } catch (e) { flash("Copy blocked: select the text and copy it."); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { flash("Copied."); }, fallback); else fallback();
+  });
+
+  $("share").addEventListener("click", function () {
+    var text = $("csv").value;
+    var blob = new Blob([text], { type: "text/csv" });
+    var name = "timelog-" + localDate() + ".csv";
+    try {
+      var file = new File([blob], name, { type: "text/csv" });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) { navigator.share({ files: [file], title: "Time log" }).catch(function () {}); return; }
+    } catch (e) {}
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Erase every entry on this phone? Export the CSV first.")) return;
+    entries = []; save(); renderAll();
+  });
+
+  // ---------- clock ----------
+  function tick() {
+    var now = new Date();
+    if (!timeTouched && $("date").value === localDate(now)) { $("time").value = localTime(now); }
+    $("logtime").textContent = $("time").value;
+    renderLedger(now); renderWeek(now); renderExport(now);
+    $("clockline").textContent = "week of " + nice(mondayOf(localDate(now))) + " · " + nice(localDate(now)) + " " + localTime(now);
+  }
+  setInterval(tick, 30000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+
+  // ---------- init ----------
+  $("date").value = viewDate; $("time").value = localTime(); $("logtime").textContent = $("time").value;
+  renderAll();
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(function () {}); }
+})();
+</script>
+</body>
+</html>
