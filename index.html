@@ -142,7 +142,7 @@ textarea{width:100%;font:11px var(--mono);padding:8px;border:1px solid var(--rul
     <div class="danger"><button type="button" class="ghost" id="wipe">Erase all entries</button></div>
   </section>
 
-  <div class="foot mono">record · prune · consolidate</div>
+  <div class="foot mono">record · prune · consolidate · v2</div>
 </div>
 <script>
 (function () {
@@ -259,7 +259,7 @@ textarea{width:100%;font:11px var(--mono);padding:8px;border:1px solid var(--rul
       });
     }
     var top = null; Object.keys(byCons).forEach(function (k) { if (byCons[k] > 0 && (!top || byCons[k] > top[1])) top = [k, byCons[k]]; });
-    $("weekname").textContent = "week of " + nice(ws);
+    $("weekname").textContent = "this week, Monday to Sunday";
     var metrics = [
       ["Logged", hrs(total) + " h"],
       ["Switches per day", days ? (switches / days).toFixed(1) : "0"],
@@ -294,7 +294,7 @@ textarea{width:100%;font:11px var(--mono);padding:8px;border:1px solid var(--rul
     var now = new Date();
     renderCodes(); renderConsumers(); renderPlanned();
     renderLedger(now); renderWeek(now); renderExport(now); renderStorageNote();
-    $("clockline").textContent = "week of " + nice(mondayOf(localDate(now))) + " · " + nice(localDate(now)) + " " + localTime(now);
+    $("clockline").textContent = nice(localDate(now)) + ", " + localTime(now);
   }
 
   // ---------- events ----------
@@ -366,7 +366,7 @@ textarea{width:100%;font:11px var(--mono);padding:8px;border:1px solid var(--rul
     if (!timeTouched && $("date").value === localDate(now)) { $("time").value = localTime(now); }
     $("logtime").textContent = $("time").value;
     renderLedger(now); renderWeek(now); renderExport(now);
-    $("clockline").textContent = "week of " + nice(mondayOf(localDate(now))) + " · " + nice(localDate(now)) + " " + localTime(now);
+    $("clockline").textContent = nice(localDate(now)) + ", " + localTime(now);
   }
   setInterval(tick, 30000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
